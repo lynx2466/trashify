@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Waste Classifier</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">   
+    
+    <style>
+        body {
+            background: #f4f4f4;
+            font-family: Arial;
+            text-align: center;
+        }
+        img {
+            border: 4px solid #333;
+            margin-top: 20px;
+        }
+        h2 {
+            margin: 10px;
+        }
+    </style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>   
+
+
+<nav class="navbar navbar-expand-lg bg-body-tertiary">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="#">Wastify</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+      <div class="navbar-nav">
+        <a class="nav-link active" aria-current="page" href="home">Home</a>
+        <a class="nav-link" href="index">Waste Detection </a>
+        <a class="nav-link" href="news">News</a>
+        <a class="nav-link" href="products">Products</a>
+        
+      </div>
+    </div>
+  </div>
+</nav>
+
+
+
+<h1>Smart Waste Classification (Prototype)</h1>
+<img id="video" width="640"/>
+
+<h2 id="label">Detected Object: None</h2>
+<h2 id="bin">Dispose In: None</h2>
+
+<script>
+    const socket = io();
+
+    socket.on('video_frame', data => {
+        document.getElementById('video').src =
+            'data:image/jpeg;base64,' + data.image;
+
+        document.getElementById('label').innerText =
+            "Detected Object: " + data.label;
+
+        document.getElementById('bin').innerText =
+            "Dispose In: " + data.bin;
+    });
+</script>
+
+</body>
+</html>
