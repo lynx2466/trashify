@@ -9,17 +9,71 @@
     
     <style>
         body {
-            background: #f4f4f4;
-            font-family: Arial;
-            text-align: center;
-        }
-        img {
-            border: 4px solid #333;
-            margin-top: 20px;
-        }
-        h2 {
-            margin: 10px;
-        }
+        font-family: Arial, sans-serif;
+        padding: 20px;
+        gap: 20px;
+    }
+
+    /* Camera & Table side by side */
+    #cameraContainer {
+        flex: 2;
+    }
+
+    #cameraFeed {
+        border: 2px solid #333;
+        width: 640px;
+        height: 480px;
+    }
+
+    #tableContainer {
+        flex: 1;
+    }
+
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        text-align: center;
+    }
+
+    th, td {
+        border: 1px solid #333;
+        padding: 8px;
+        text-align: center;
+    }
+
+    th {
+        background-color: gray;
+        color: white;
+    }
+    .main-container{
+      display:flex;
+      gap:20px;
+      align-items:flex-start;
+    }
+    .video-section{
+      flex:1;
+
+    }
+    .table-section{
+      flex:1;
+    }
+    #clearButton {
+        margin-top: 10px;
+        padding: 5px 10px;
+        background-color: #9d7b78ff;
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    #clearButton:hover {
+        background-color: #da7e7eff;
+    }
+
+    #statusContainer {
+        margin-top: 10px;
+    }
     </style>
 </head>
 <body>
@@ -47,25 +101,109 @@
 
 
 <h1>Smart Waste Classification (Prototype)</h1>
-<img id="video" width="640"/>
 
-<h2 id="label">Detected Object: None</h2>
-<h2 id="bin">Dispose In: None</h2>
+<div class="main-container">
+  <!-- LEFT: Video -->
+  <div class="video-section">
+    <img id="video" width="640" height="480" />
+    <p>Detected: <span id="labelText">None</span></p>
+    <p>Bin: <span id="binText">None</span></p>
+  </div>
 
-<script>
-    const socket = io();
+  <!-- RIGHT: Table -->
+  <div class="table-section">
+    <h3>Items Detected</h3>
 
-    socket.on('video_frame', data => {
-        document.getElementById('video').src =
-            'data:image/jpeg;base64,' + data.image;
+    <button id="clearBtn" class="btn btn-danger mb-2">
+      Clear Counts
+    </button>
 
-        document.getElementById('label').innerText =
-            "Detected Object: " + data.label;
+    <table border="1" id="quantityTable">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Quantity</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+</div>
 
-        document.getElementById('bin').innerText =
-            "Dispose In: " + data.bin;
-    });
+<!-- Socket.IO library -->
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+<script>  
+  
+
+  const socket = io();
+
+const video = document.getElementById("video");
+const table = document.getElementById("quantityTable");
+const clearBtn = document.getElementById("clearBtn");
+const labelText = document.getElementById("labelText");
+const binText = document.getElementById("binText");
+
+// Store counts
+let counts = {};
+
+// Create table header ONCE
+function renderTable() {
+    table.innerHTML = `
+        <tr>
+            <th>Item</th>
+            <th>Quantity</th>
+        </tr>
+    `;
+
+    for (let item in counts) {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+            <td>${item}</td>
+            <td>${counts[item]}</td>
+        `;
+        table.appendChild(row);
+    }
+}
+
+// Clear Button
+clearBtn.addEventListener("click", () => {
+    counts = {};
+    labelText.innerText = "None";
+    binText.innerText = "None";
+    renderTable();
+});
+
+// Listen for backend data
+socket.on("video_frame", (data) => {
+
+    // Update video
+    if (data.image) {
+        video.src = "data:image/jpeg;base64," + data.image;
+    }
+
+    // Update detected label
+    if (data.label && data.label !== "None") {
+        labelText.innerText = data.label;
+
+        // Increase count
+        if (!counts[data.label]) {
+            counts[data.label] = 1;
+        } else {
+            counts[data.label]++;
+        }
+    } else {
+        labelText.innerText = "None";
+    }
+
+    // Update bin
+    binText.innerText = data.bin ? data.bin : "None";
+
+    // Render table
+    renderTable();
+});
 </script>
-
+<script src="/socket.io/socket.io.js"></script>
+<script src="/static/script.js"></script>
 </body>
 </html>
